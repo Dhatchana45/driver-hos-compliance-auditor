@@ -1,0 +1,407 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Audit Review Management</h2>
+            <p class="text-muted">Review and manage HOS audit findings.</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search Audit Review -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title mb-3">Open an Audit Review</h5>
+
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="audit_id" class="form-label">Audit ID</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="audit_id"
+                        name="audit_id"
+                        min="1"
+                        value="{{ audit_id|default:'' }}"
+                        placeholder="Enter audit ID"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Find Review
+                    </button>
+                </div>
+            </form>
+
+            {% if error %}
+                <div class="alert alert-danger mt-3">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Create Audit Review: ADMIN, COMPLIANCE_MANAGER, AUDITOR -->
+    {% if audit_id and not review and can_manage_reviews %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5 class="card-title mb-3">Create Audit Review</h5>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="audit_id" value="{{ audit_id }}">
+                    <input type="hidden" name="action" value="create">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Assigned Reviewer</label>
+                            <input type="text" name="assigned_reviewer"
+                                   class="form-control" maxlength="150">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Actor Name *</label>
+                            <input type="text" name="actor_name"
+                                   class="form-control" maxlength="150" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Findings</label>
+                            <textarea name="findings" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Reviewer Comments</label>
+                            <textarea name="reviewer_comments" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="corrective_action_required"
+                                       class="form-check-input"
+                                       id="create_corrective_action">
+                                <label class="form-check-label"
+                                       for="create_corrective_action">
+                                    Corrective Action Required
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Corrective Action Description</label>
+                            <textarea name="corrective_action_description"
+                                      class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Corrective Action Due Date</label>
+                            <input type="datetime-local"
+                                   name="corrective_action_due_at"
+                                   class="form-control">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Activity Comments</label>
+                            <textarea name="comments" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">
+                                Create Review
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    {% endif %}
+
+    {% if audit_id and not review and not can_manage_reviews and not error %}
+        <div class="alert alert-info">
+            No review is available for this audit. You have read-only access.
+        </div>
+    {% endif %}
+
+    {% if review %}
+
+        <!-- Review Details: All Read Roles -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5 class="card-title mb-3">Review Details</h5>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <tbody>
+                            <tr>
+                                <th style="width: 30%;">Review ID</th>
+                                <td>{{ review.id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Audit ID</th>
+                                <td>{{ review.audit_id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Assigned Reviewer</th>
+                                <td>{{ review.assigned_reviewer|default:"Not assigned" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>
+                                    <span class="badge bg-info">{{ review.status }}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Findings</th>
+                                <td>{{ review.findings|default:"Not available" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Reviewer Comments</th>
+                                <td>{{ review.reviewer_comments|default:"None" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Corrective Action Required</th>
+                                <td>{{ review.corrective_action_required|yesno:"Yes,No" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Corrective Action Description</th>
+                                <td>{{ review.corrective_action_description|default:"None" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Corrective Action Due Date</th>
+                                <td>{{ review.corrective_action_due_at|default:"Not specified" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Resolution Notes</th>
+                                <td>{{ review.resolution_notes|default:"None" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Created At</th>
+                                <td>{{ review.created_at|default:"Not available" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Last Updated</th>
+                                <td>{{ review.updated_at|default:"Not available" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Completed At</th>
+                                <td>{{ review.completed_at|default:"Not completed" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Update Audit Review: Write Roles Only -->
+        {% if can_manage_reviews %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5 class="card-title mb-3">Update Audit Review</h5>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="audit_id" value="{{ review.audit_id }}">
+                    <input type="hidden" name="action" value="update">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Assigned Reviewer</label>
+                            <input type="text" name="assigned_reviewer"
+                                   class="form-control" maxlength="150"
+                                   value="{{ review.assigned_reviewer|default:'' }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Actor Name *</label>
+                            <input type="text" name="actor_name"
+                                   class="form-control" maxlength="150" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Findings</label>
+                            <textarea name="findings" class="form-control"
+                                      rows="3">{{ review.findings|default:'' }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Reviewer Comments</label>
+                            <textarea name="reviewer_comments" class="form-control"
+                                      rows="3">{{ review.reviewer_comments|default:'' }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="corrective_action_required"
+                                       class="form-check-input"
+                                       id="update_corrective_action"
+                                       {% if review.corrective_action_required %}checked{% endif %}>
+                                <label class="form-check-label"
+                                       for="update_corrective_action">
+                                    Corrective Action Required
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Corrective Action Description</label>
+                            <textarea name="corrective_action_description"
+                                      class="form-control" rows="3">{{ review.corrective_action_description|default:'' }}</textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Corrective Action Due Date</label>
+                            <input type="datetime-local"
+                                   name="corrective_action_due_at"
+                                   class="form-control"
+                                   value="{{ review.corrective_action_due_at|slice:':16' }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Resolution Notes</label>
+                            <textarea name="resolution_notes"
+                                      class="form-control" rows="3">{{ review.resolution_notes|default:'' }}</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Activity Comments</label>
+                            <textarea name="comments" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                Update Review
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Update Review Status: Write Roles Only -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5 class="card-title mb-3">Update Review Status</h5>
+
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="audit_id" value="{{ review.audit_id }}">
+                    <input type="hidden" name="action" value="status">
+
+                    <div class="col-md-4">
+                        <label class="form-label">New Status</label>
+                        <select name="new_status" class="form-select" required>
+                            <option value="">Select Status</option>
+                            {% for status in review_statuses %}
+                                <option value="{{ status }}"
+                                    {% if review.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Actor Name *</label>
+                        <input type="text" name="actor_name"
+                               class="form-control" maxlength="150" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Activity Comments</label>
+                        <input type="text" name="comments" class="form-control">
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-warning">
+                            Update Status
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+        {% else %}
+            <div class="alert alert-info">
+                You have read-only access to this audit review.
+            </div>
+        {% endif %}
+
+        <!-- Review History: All Read Roles -->
+        {% if review.history %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h5 class="card-title mb-3">Review History</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Action</th>
+                                    <th>Previous Status</th>
+                                    <th>New Status</th>
+                                    <th>Actor</th>
+                                    <th>Comments</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in review.history %}
+                                    <tr>
+                                        <td>{{ item.action_type }}</td>
+                                        <td>{{ item.previous_status|default:"-" }}</td>
+                                        <td>{{ item.new_status|default:"-" }}</td>
+                                        <td>{{ item.actor_name }}</td>
+                                        <td>{{ item.comments|default:"-" }}</td>
+                                        <td>{{ item.created_at }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-light">
+                No review history available.
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

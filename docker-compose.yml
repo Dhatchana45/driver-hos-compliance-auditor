@@ -1,0 +1,26 @@
+
+services:
+  hos_postgres:
+    image: postgres:16
+    container_name: hos_auditor_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: hos_auditor_db
+      POSTGRES_USER: hos_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be configured}
+
+    ports:
+      - "5546:5432"
+
+    volumes:
+      - hos_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hos_user -d hos_auditor_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hos_postgres_data:

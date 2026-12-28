@@ -1,0 +1,243 @@
+{% extends "accounts/dashboard.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Evidence Management</h2>
+            <p class="text-muted mb-0">Manage and verify audit evidence records.</p>
+        </div>
+
+        {% if can_manage_evidence %}
+        <a href="{% url 'evidence_create' %}" class="btn btn-primary">
+            + Add Evidence
+        </a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Search evidence"
+                           value="{{ filters.search }}">
+                </div>
+
+                <div class="col-md-2">
+                    <input type="number" name="audit_id" class="form-control"
+                           placeholder="Audit ID"
+                           value="{{ filters.audit_id }}">
+                </div>
+
+                <div class="col-md-3">
+                    <select name="evidence_type" class="form-select">
+                        <option value="">All Evidence Types</option>
+                        <option value="ELD_LOG" {% if filters.evidence_type == "ELD_LOG" %}selected{% endif %}>ELD Log</option>
+                        <option value="DRIVER_STATEMENT" {% if filters.evidence_type == "DRIVER_STATEMENT" %}selected{% endif %}>Driver Statement</option>
+                        <option value="DISPATCH_RECORD" {% if filters.evidence_type == "DISPATCH_RECORD" %}selected{% endif %}>Dispatch Record</option>
+                        <option value="FUEL_RECEIPT" {% if filters.evidence_type == "FUEL_RECEIPT" %}selected{% endif %}>Fuel Receipt</option>
+                        <option value="INSPECTION_REPORT" {% if filters.evidence_type == "INSPECTION_REPORT" %}selected{% endif %}>Inspection Report</option>
+                        <option value="SUPPORTING_DOCUMENT" {% if filters.evidence_type == "SUPPORTING_DOCUMENT" %}selected{% endif %}>Supporting Document</option>
+                        <option value="OTHER" {% if filters.evidence_type == "OTHER" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <select name="verification_status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING" {% if filters.verification_status == "PENDING" %}selected{% endif %}>Pending</option>
+                        <option value="VERIFIED" {% if filters.verification_status == "VERIFIED" %}selected{% endif %}>Verified</option>
+                        <option value="REJECTED" {% if filters.verification_status == "REJECTED" %}selected{% endif %}>Rejected</option>
+                        <option value="PARTIALLY_VERIFIED" {% if filters.verification_status == "PARTIALLY_VERIFIED" %}selected{% endif %}>Partially Verified</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{% url 'evidence_list' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Audit ID</th>
+                            <th>Evidence Name</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Verification</th>
+                            <th>Verified By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in evidence_items %}
+                        <tr>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.audit_id }}</td>
+                            <td>{{ item.evidence_name }}</td>
+                            <td>{{ item.evidence_type|title|cut:"_" }}</td>
+                            <td>{{ item.source|default:"—" }}</td>
+
+                            <td>
+                                {% if item.verification_status == "VERIFIED" %}
+                                    <span class="badge bg-success">Verified</span>
+                                {% elif item.verification_status == "REJECTED" %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% elif item.verification_status == "PARTIALLY_VERIFIED" %}
+                                    <span class="badge bg-warning text-dark">Partially Verified</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ item.verified_by|default:"—" }}</td>
+
+                            <td>
+                                <div class="d-flex gap-1">
+
+                                    {% if can_manage_evidence %}
+                                    <a href="{% url 'evidence_edit' item.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+                                    {% endif %}
+
+                                    {% if can_verify_evidence %}
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-success"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#verify{{ item.id }}">
+                                        Verify
+                                    </button>
+                                    {% endif %}
+
+                                    {% if can_manage_evidence %}
+                                    <form method="post"
+                                          action="{% url 'evidence_delete' item.id %}"
+                                          onsubmit="return confirm('Delete this evidence record?');">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    {% if not can_manage_evidence and not can_verify_evidence %}
+                                    <span class="text-muted">View only</span>
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% if can_verify_evidence %}
+                        <tr class="collapse" id="verify{{ item.id }}">
+                            <td colspan="8">
+                                <form method="post"
+                                      action="{% url 'evidence_verify' item.id %}"
+                                      class="row g-2 align-items-end">
+                                    {% csrf_token %}
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Verification Status</label>
+                                        <select name="verification_status"
+                                                class="form-select" required>
+                                            <option value="VERIFIED">Verified</option>
+                                            <option value="REJECTED">Rejected</option>
+                                            <option value="PARTIALLY_VERIFIED">Partially Verified</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">Verified By</label>
+                                        <input type="text"
+                                               name="verified_by"
+                                               class="form-control"
+                                               required minlength="2"
+                                               maxlength="150">
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <label class="form-label">Verification Notes</label>
+                                        <input type="text"
+                                               name="verification_notes"
+                                               class="form-control">
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <button type="submit"
+                                                class="btn btn-success w-100">
+                                            Submit
+                                        </button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                No evidence records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagination.total_pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-end mb-0">
+
+                    {% if pagination.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ pagination.page|add:'-1' }}&search={{ filters.search|urlencode }}&audit_id={{ filters.audit_id }}&evidence_type={{ filters.evidence_type }}&verification_status={{ filters.verification_status }}">
+                            Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            Page {{ pagination.page }} of {{ pagination.total_pages }}
+                        </span>
+                    </li>
+
+                    {% if pagination.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ pagination.page|add:'1' }}&search={{ filters.search|urlencode }}&audit_id={{ filters.audit_id }}&evidence_type={{ filters.evidence_type }}&verification_status={{ filters.verification_status }}">
+                            Next
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

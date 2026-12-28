@@ -1,0 +1,83 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h2>Add Evidence</h2>
+        <p class="text-muted">Register new evidence for an HOS audit.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Audit ID *</label>
+                        <input type="number" name="audit_id" class="form-control"
+                               min="1" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Evidence Type *</label>
+                        <select name="evidence_type" class="form-select" required>
+                            <option value="">Select type</option>
+                            <option value="ELD_LOG">ELD Log</option>
+                            <option value="DRIVER_STATEMENT">Driver Statement</option>
+                            <option value="DISPATCH_RECORD">Dispatch Record</option>
+                            <option value="FUEL_RECEIPT">Fuel Receipt</option>
+                            <option value="INSPECTION_REPORT">Inspection Report</option>
+                            <option value="SUPPORTING_DOCUMENT">Supporting Document</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Evidence Name *</label>
+                        <input type="text" name="evidence_name" class="form-control"
+                               minlength="2" maxlength="200" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Source</label>
+                        <input type="text" name="source" class="form-control"
+                               maxlength="150">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Reference Number</label>
+                        <input type="text" name="reference_number" class="form-control"
+                               maxlength="150">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">File Path</label>
+                        <input type="text" name="file_path" class="form-control"
+                               maxlength="500">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control"
+                                  rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Evidence</button>
+                    <a href="{% url 'evidence_list' %}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

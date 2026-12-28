@@ -1,0 +1,126 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Audit Schedule Management</h2>
+            <p class="text-muted">View and manage scheduled HOS compliance audits.</p>
+        </div>
+
+        {% if can_manage_schedules %}
+        <a href="{% url 'schedule_create' %}" class="btn btn-primary">
+            Create Schedule
+        </a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Driver ID</label>
+                    <input type="number" name="driver_id" class="form-control"
+                           value="{{ driver_id }}" min="1">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Frequency</label>
+                    <select name="frequency" class="form-select">
+                        <option value="">All</option>
+                        <option value="DAILY" {% if frequency == "DAILY" %}selected{% endif %}>Daily</option>
+                        <option value="WEEKLY" {% if frequency == "WEEKLY" %}selected{% endif %}>Weekly</option>
+                        <option value="MONTHLY" {% if frequency == "MONTHLY" %}selected{% endif %}>Monthly</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="is_active" class="form-select">
+                        <option value="">All</option>
+                        <option value="true" {% if is_active == "true" %}selected{% endif %}>Active</option>
+                        <option value="false" {% if is_active == "false" %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control"
+                           value="{{ search }}" placeholder="Search schedule name">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-primary me-2">Filter</button>
+                    <a href="{% url 'schedule_list' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Driver</th>
+                            <th>Schedule Name</th>
+                            <th>Frequency</th>
+                            <th>Start Date</th>
+                            <th>Next Due</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                            <tr>
+                                <td>{{ schedule.id }}</td>
+                                <td>{{ schedule.driver_id }}</td>
+                                <td>{{ schedule.schedule_name }}</td>
+                                <td>{{ schedule.frequency }}</td>
+                                <td>{{ schedule.start_at|date:"d M Y, H:i" }}</td>
+                                <td>{{ schedule.next_due_at|date:"d M Y, H:i" }}</td>
+                                <td>
+                                    {% if schedule.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'schedule_detail' schedule.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    No audit schedules found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

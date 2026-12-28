@@ -1,0 +1,236 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Reports Management</h2>
+            <p class="text-muted">Generate and download HOS compliance reports.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Driver Analytics -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Driver Audit Reports</h5>
+        </div>
+
+        <div class="card-body">
+            <p>Generate driver audit analytics reports.</p>
+
+            <form method="get" action="{% url 'reports_dashboard' %}">
+                <div class="mb-3">
+                    <label for="analytics_driver_id" class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        id="analytics_driver_id"
+                        name="analytics_driver_id"
+                        value="{{ driver_id }}"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Load Analytics
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Error:</strong> {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Analytics Results -->
+    {% if analytics %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Driver Audit Analytics Results</h5>
+        </div>
+
+        <div class="card-body">
+            <h6 class="mb-3">Analytics Data</h6>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <tbody>
+                        {% for key, value in analytics.items %}
+                        <tr>
+                            <th style="width: 30%;">{{ key|title|cut:"_" }}</th>
+                            <td>
+                                {% if value.items %}
+                                    <pre class="mb-0">{{ value|pprint }}</pre>
+                                {% elif value %}
+                                    {{ value }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-muted">
+                Analytics retrieved successfully for Driver ID {{ driver_id }}.
+            </p>
+
+            <hr>
+
+            <h6 class="mb-3">Download Analytics Report</h6>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <form method="get" action="{% url 'reports_download' %}">
+                    <input type="hidden" name="report_type" value="analytics">
+                    <input type="hidden" name="file_format" value="pdf">
+                    <input type="hidden" name="driver_id" value="{{ driver_id }}">
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                    </button>
+                </form>
+
+                <form method="get" action="{% url 'reports_download' %}">
+                    <input type="hidden" name="report_type" value="analytics">
+                    <input type="hidden" name="file_format" value="csv">
+                    <input type="hidden" name="driver_id" value="{{ driver_id }}">
+                    <button type="submit" class="btn btn-outline-success">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+                    </button>
+                </form>
+
+                <form method="get" action="{% url 'reports_download' %}">
+                    <input type="hidden" name="report_type" value="analytics">
+                    <input type="hidden" name="file_format" value="excel">
+                    <input type="hidden" name="driver_id" value="{{ driver_id }}">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-file-earmark-excel"></i> Download Excel
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Individual Audit Reports -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Individual Audit Reports</h5>
+        </div>
+
+        <div class="card-body">
+            <p>Download individual audit reports.</p>
+
+            <form method="get" action="{% url 'reports_download' %}">
+                <div class="mb-3">
+                    <label for="driver_id" class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        id="driver_id"
+                        name="driver_id"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="audit_id" class="form-label">Audit ID</label>
+                    <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        id="audit_id"
+                        name="audit_id"
+                        placeholder="Enter audit ID"
+                        required
+                    >
+                </div>
+
+                <input type="hidden" name="report_type" value="audit">
+
+                <button type="submit" name="file_format" value="pdf"
+                        class="btn btn-outline-danger">
+                    <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                </button>
+
+                <button type="submit" name="file_format" value="csv"
+                        class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+                </button>
+            </form>
+
+            <hr>
+
+            <!-- Investigation Reports -->
+            <h6 class="mb-3">Investigation Reports</h6>
+
+            <form method="get" action="{% url 'reports_download' %}">
+                <div class="mb-3">
+                    <label for="investigation_driver_id" class="form-label">
+                        Driver ID
+                    </label>
+                    <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        id="investigation_driver_id"
+                        name="driver_id"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="investigation_audit_id" class="form-label">
+                        Audit ID
+                    </label>
+                    <input
+                        type="number"
+                        min="1"
+                        class="form-control"
+                        id="investigation_audit_id"
+                        name="audit_id"
+                        placeholder="Enter audit ID"
+                        required
+                    >
+                </div>
+
+                <input type="hidden" name="report_type" value="investigation">
+
+                <button type="submit" name="file_format" value="pdf"
+                        class="btn btn-outline-danger">
+                    <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                </button>
+
+                <button type="submit" name="file_format" value="csv"
+                        class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Download CSV
+                </button>
+
+                <button type="submit" name="file_format" value="excel"
+                        class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-excel"></i> Download Excel
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

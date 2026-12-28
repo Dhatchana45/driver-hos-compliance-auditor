@@ -1,0 +1,77 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Schedule Execution History</h2>
+            <p class="text-muted">
+                Execution records for {{ schedule.schedule_name }}
+            </p>
+        </div>
+
+        <a href="{% url 'schedule_detail' schedule.id %}"
+           class="btn btn-outline-secondary">
+            Back to Schedule
+        </a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if executions %}
+        <div class="card shadow-sm">
+            <div class="card-body table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Completed At</th>
+                            <th>Result</th>
+                            <th>Error</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for execution in executions %}
+                        <tr>
+                            <td>{{ execution.id|default:"-" }}</td>
+                            <td>
+                                {% if execution.status == "SUCCESS" %}
+                                    <span class="badge bg-success">
+                                        {{ execution.status }}
+                                    </span>
+                                {% elif execution.status == "FAILED" %}
+                                    <span class="badge bg-danger">
+                                        {{ execution.status }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ execution.status|default:"-" }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ execution.started_at|default:"-" }}</td>
+                            <td>{{ execution.completed_at|default:"-" }}</td>
+                            <td>{{ execution.result|default:"-" }}</td>
+                            <td>{{ execution.error_message|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No execution history is available for this schedule.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

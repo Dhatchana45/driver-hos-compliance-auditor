@@ -1,0 +1,239 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>HOS Audit Management</h2>
+            <p class="text-muted">View driver audit history and compliance results.</p>
+        </div>
+        <a href="{% url 'hos_audit_create' %}" class="btn btn-primary">
+            Create New Audit
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Audit Filters -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Audit History Filters</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+
+                <div class="col-md-3">
+                    <label class="form-label">Driver ID</label>
+                    <input type="number" class="form-control"
+                           name="driver_id" min="1"
+                           value="{{ filters.driver_id }}"
+                           placeholder="Enter driver ID" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Audit Status</label>
+                    <select name="overall_status" class="form-select">
+                        <option value="">All Statuses</option>
+                        {% for status in valid_statuses %}
+                            <option value="{{ status }}"
+                                {% if filters.overall_status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date"
+                           class="form-control" value="{{ filters.start_date }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date"
+                           class="form-control" value="{{ filters.end_date }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Sort By</label>
+                    <select name="sort_by" class="form-select">
+                        <option value="audit_ended_at"
+                            {% if filters.sort_by == "audit_ended_at" %}selected{% endif %}>
+                            Audit End Date
+                        </option>
+                        <option value="audit_started_at"
+                            {% if filters.sort_by == "audit_started_at" %}selected{% endif %}>
+                            Audit Start Date
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Sort Order</label>
+                    <select name="sort_order" class="form-select">
+                        <option value="desc"
+                            {% if filters.sort_order == "desc" %}selected{% endif %}>
+                            Newest First
+                        </option>
+                        <option value="asc"
+                            {% if filters.sort_order == "asc" %}selected{% endif %}>
+                            Oldest First
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Records Per Page</label>
+                    <select name="page_size" class="form-select">
+                        <option value="20"
+                            {% if filters.page_size == "20" %}selected{% endif %}>20</option>
+                        <option value="50"
+                            {% if filters.page_size == "50" %}selected{% endif %}>50</option>
+                        <option value="100"
+                            {% if filters.page_size == "100" %}selected{% endif %}>100</option>
+                    </select>
+                </div>
+
+                <input type="hidden" name="page" value="1">
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Apply Filters
+                    </button>
+                    <a href="{% url 'hos_audit_list' %}"
+                       class="btn btn-outline-secondary">Reset</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if audits != None %}
+
+        {% if pagination %}
+            <div class="alert alert-light border">
+                <strong>Total Audits:</strong> {{ pagination.total_audits }}
+                &nbsp; | &nbsp;
+                <strong>Page:</strong> {{ pagination.page }}
+                of {{ pagination.total_pages }}
+            </div>
+        {% endif %}
+
+        {% if audits %}
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Audit History</h5>
+                </div>
+
+                <div class="card-body table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Audit ID</th>
+                                <th>Started At</th>
+                                <th>Ended At</th>
+                                <th>Status</th>
+                                <th>Violations</th>
+                                <th>Coverage</th>
+                                <th>History Complete</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for audit in audits %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'hos_audit_detail' filters.driver_id audit.audit_id %}"
+                                           class="text-decoration-none fw-bold">
+                                            {{ audit.audit_id }}
+                                        </a>
+                                    </td>
+
+                                    <td>{{ audit.audit_started_at|default:"-" }}</td>
+                                    <td>{{ audit.audit_ended_at|default:"-" }}</td>
+
+                                    <td>
+                                        {% if audit.overall_status == "COMPLIANT" %}
+                                            <span class="badge bg-success">COMPLIANT</span>
+                                        {% elif audit.overall_status == "VIOLATION" %}
+                                            <span class="badge bg-danger">VIOLATION</span>
+                                        {% elif audit.overall_status == "INDETERMINATE" %}
+                                            <span class="badge bg-warning text-dark">INDETERMINATE</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                {{ audit.overall_status|default:"-" }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ audit.total_violations|default:0 }}</td>
+                                    <td>{{ audit.coverage_status|default:"-" }}</td>
+
+                                    <td>
+                                        {% if audit.history_complete %}
+                                            <span class="badge bg-success">Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">No</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination.total_pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+
+                        {% if pagination.page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?driver_id={{ filters.driver_id }}&overall_status={{ filters.overall_status }}&start_date={{ filters.start_date }}&end_date={{ filters.end_date }}&sort_by={{ filters.sort_by }}&sort_order={{ filters.sort_order }}&page_size={{ filters.page_size }}&page={{ pagination.page|add:'-1' }}">
+                                    Previous
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Page {{ pagination.page }} of {{ pagination.total_pages }}
+                            </span>
+                        </li>
+
+                        {% if pagination.page < pagination.total_pages %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?driver_id={{ filters.driver_id }}&overall_status={{ filters.overall_status }}&start_date={{ filters.start_date }}&end_date={{ filters.end_date }}&sort_by={{ filters.sort_by }}&sort_order={{ filters.sort_order }}&page_size={{ filters.page_size }}&page={{ pagination.page|add:'1' }}">
+                                    Next
+                                </a>
+                            </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="alert alert-info">
+                No audit records found for this driver.
+            </div>
+        {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}

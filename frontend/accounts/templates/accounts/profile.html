@@ -1,0 +1,73 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+        <p class="text-muted">View your account information.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">User ID</div>
+                <div class="col-md-8 fw-semibold">
+                    {{ profile.id }}
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Full Name</div>
+                <div class="col-md-8 fw-semibold">
+                    {{ profile.full_name|default:"Not provided" }}
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Email</div>
+                <div class="col-md-8 fw-semibold">
+                    {{ profile.email }}
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Role</div>
+                <div class="col-md-8">
+                    <span class="badge bg-primary">
+                        {{ profile.role }}
+                    </span>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-3">
+                <div class="col-md-4 text-muted">Account Status</div>
+                <div class="col-md-8">
+                    {% if profile.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if profile.driver_id %}
+            <hr>
+            <div class="row">
+                <div class="col-md-4 text-muted">Linked Driver ID</div>
+                <div class="col-md-8 fw-semibold">
+                    {{ profile.driver_id }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

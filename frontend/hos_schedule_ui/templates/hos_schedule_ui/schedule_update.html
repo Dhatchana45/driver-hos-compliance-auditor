@@ -1,0 +1,73 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Update Audit Schedule</h2>
+    <p class="text-muted">Edit the schedule details below.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Schedule Name</label>
+            <input
+                type="text"
+                name="schedule_name"
+                class="form-control"
+                value="{{ schedule.schedule_name }}"
+                minlength="2"
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Frequency</label>
+            <select name="frequency" class="form-select" required>
+                <option value="DAILY" {% if schedule.frequency == "DAILY" %}selected{% endif %}>Daily</option>
+                <option value="WEEKLY" {% if schedule.frequency == "WEEKLY" %}selected{% endif %}>Weekly</option>
+                <option value="MONTHLY" {% if schedule.frequency == "MONTHLY" %}selected{% endif %}>Monthly</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Start Date and Time</label>
+            <input
+                type="datetime-local"
+                name="start_at"
+                class="form-control"
+                value="{{ start_value }}"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">End Date and Time (Optional)</label>
+            <input
+                type="datetime-local"
+                name="end_at"
+                class="form-control"
+                value="{{ end_value }}"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea
+                name="notes"
+                class="form-control"
+                rows="4"
+            >{{ schedule.notes|default_if_none:"" }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
+
+        <a href="{% url 'schedule_detail' schedule.id %}"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

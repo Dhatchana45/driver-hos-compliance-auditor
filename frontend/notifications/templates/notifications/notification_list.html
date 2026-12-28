@@ -1,0 +1,193 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Notifications</h2>
+            <p class="text-muted">View and manage HOS compliance notifications.</p>
+        </div>
+
+        {% if can_mark_all_read %}
+        <form method="POST" action="{% url 'notification_read_all' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+                Mark All as Read
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Notification Type</label>
+                    <select name="notification_type" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="SCHEDULED_AUDIT_SUCCEEDED">Scheduled Audit Succeeded</option>
+                        <option value="SCHEDULED_AUDIT_FAILED">Scheduled Audit Failed</option>
+                        <option value="AUDIT_VIOLATION_DETECTED">Audit Violation Detected</option>
+                        <option value="AUDIT_DUE_SOON">Audit Due Soon</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Severity</label>
+                    <select name="severity" class="form-select">
+                        <option value="">All Severities</option>
+                        <option value="INFO">Info</option>
+                        <option value="WARNING">Warning</option>
+                        <option value="ERROR">Error</option>
+                        <option value="CRITICAL">Critical</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Read Status</label>
+                    <select name="is_read" class="form-select">
+                        <option value="">All</option>
+                        <option value="false">Unread</option>
+                        <option value="true">Read</option>
+                    </select>
+                </div>
+
+                {% if not is_driver %}
+                <div class="col-md-2">
+                    <label class="form-label">Driver ID</label>
+                    <input type="number" name="driver_id" class="form-control"
+                           min="1" value="{{ filters.driver_id }}">
+                </div>
+                {% endif %}
+
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{% url 'notification_list' %}"
+                       class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if notifications != None %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <strong>Notification Records</strong>
+                <span class="badge bg-secondary">
+                    {{ pagination.total_records }} Total
+                </span>
+            </div>
+
+            <div class="card-body">
+                {% if notifications %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Severity</th>
+                                    {% if not is_driver %}
+                                    <th>Driver ID</th>
+                                    {% endif %}
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in notifications %}
+                                <tr>
+                                    <td>{{ item.id }}</td>
+                                    <td>{{ item.title }}</td>
+                                    <td>{{ item.notification_type }}</td>
+                                    <td>{{ item.severity }}</td>
+
+                                    {% if not is_driver %}
+                                    <td>{{ item.driver_id|default:"-" }}</td>
+                                    {% endif %}
+
+                                    <td>
+                                        {% if item.is_read %}
+                                            <span class="badge bg-success">Read</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Unread</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ item.created_at }}</td>
+
+                                    <td>
+                                        <a href="{% url 'notification_detail' item.id %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+
+                                        {% if can_mark_read and not item.is_read %}
+                                        <form method="POST"
+                                              action="{% url 'notification_read' item.id %}"
+                                              class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-success">
+                                                Mark Read
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No notifications found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if pagination.total_pages > 1 %}
+            <nav class="mt-3">
+                <ul class="pagination">
+                    {% if pagination.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ pagination.page|add:'-1' }}&page_size={{ pagination.page_size }}">
+                                Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ pagination.page }} of {{ pagination.total_pages }}
+                        </span>
+                    </li>
+
+                    {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ pagination.page|add:'1' }}&page_size={{ pagination.page_size }}">
+                                Next
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

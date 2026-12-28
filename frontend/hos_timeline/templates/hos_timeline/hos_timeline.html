@@ -1,0 +1,172 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>HOS Timeline Management</h2>
+            <p class="text-muted">View driver duty status history and timeline intervals.</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="card-title mb-3">Search Driver Timeline</h5>
+
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="driver_id" class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="driver_id"
+                        name="driver_id"
+                        min="1"
+                        value="{{ driver_id }}"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        View Timeline
+                    </button>
+                </div>
+            </form>
+
+            {% if error %}
+                <div class="alert alert-danger mt-3">{{ error }}</div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    {% if timeline_data %}
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 h-100">
+                    <h6 class="text-muted">Driver Code</h6>
+                    <h5>{{ timeline_data.driver_code }}</h5>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 h-100">
+                    <h6 class="text-muted">Total Events</h6>
+                    <h5>{{ timeline_data.total_events }}</h5>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 h-100">
+                    <h6 class="text-muted">Total Intervals</h6>
+                    <h5>{{ timeline_data.total_intervals }}</h5>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 h-100">
+                    <h6 class="text-muted">History Status</h6>
+                    {% if timeline_data.is_complete %}
+                        <span class="badge bg-success">Complete</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Incomplete</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="mb-3">Timeline Information</h5>
+
+                <p><strong>Driver ID:</strong> {{ timeline_data.driver_id }}</p>
+                <p><strong>Driver Code:</strong> {{ timeline_data.driver_code }}</p>
+                <p><strong>Timezone:</strong> {{ timeline_data.timezone }}</p>
+                <p class="mb-0"><strong>As Of:</strong> {{ timeline_data.as_of }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="mb-3">HOS Timeline Intervals</h5>
+
+                {% if events %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Duty Status</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Duration (Seconds)</th>
+                                    <th>Duration (Hours)</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for event in events %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if event.status == "DRIVING" %}
+                                                <span class="badge bg-danger">DRIVING</span>
+                                            {% elif event.status == "OFF_DUTY" %}
+                                                <span class="badge bg-success">OFF DUTY</span>
+                                            {% elif event.status == "SLEEPER_BERTH" %}
+                                                <span class="badge bg-info text-dark">SLEEPER BERTH</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">
+                                                    {{ event.status }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ event.start_time }}</td>
+                                        <td>{{ event.end_time }}</td>
+                                        <td>{{ event.duration_seconds }}</td>
+                                        <td>
+                                            {% widthratio event.duration_seconds 3600 1 %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        No HOS intervals found for this driver.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if warnings %}
+            <div class="card shadow-sm border-warning mb-4">
+                <div class="card-body">
+                    <h5 class="text-warning mb-3">Data Quality Warnings</h5>
+
+                    <ul class="mb-0">
+                        {% for warning in warnings %}
+                            <li class="mb-2">{{ warning }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}

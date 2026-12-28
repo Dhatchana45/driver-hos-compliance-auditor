@@ -1,0 +1,194 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Audit Details</h2>
+            <p class="text-muted">Complete HOS compliance audit information.</p>
+        </div>
+        <a href="{% url 'hos_audit_list' %}?driver_id={{ audit.driver_id }}"
+           class="btn btn-outline-secondary">
+            Back to Audit History
+        </a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if audit %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Audit Overview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <strong>Audit ID</strong>
+                    <p>{{ audit.audit_id }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Driver ID</strong>
+                    <p>{{ audit.driver_id }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Driver Code</strong>
+                    <p>{{ audit.driver_code }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Driver Name</strong>
+                    <p>{{ audit.driver_name }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Carrier</strong>
+                    <p>{{ audit.carrier_name|default:"N/A" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Cycle Type</strong>
+                    <p>{{ audit.cycle_type }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Overall Status</strong>
+                    <p>
+                        {% if audit.overall_status == "COMPLIANT" %}
+                            <span class="badge bg-success">COMPLIANT</span>
+                        {% elif audit.overall_status == "VIOLATION" %}
+                            <span class="badge bg-danger">VIOLATION</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                {{ audit.overall_status }}
+                            </span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Total Rules Evaluated</strong>
+                    <p>{{ audit.total_rules_evaluated }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Total Violations</strong>
+                    <p>{{ audit.total_violations }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Coverage Status</strong>
+                    <p>{{ audit.coverage_status }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>Coverage Verified</strong>
+                    <p>{{ audit.coverage_verified|yesno:"Yes,No" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <strong>History Complete</strong>
+                    <p>{{ audit.history_complete|yesno:"Yes,No" }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Audit Started</strong>
+                    <p>{{ audit.audit_started_at|default:"N/A" }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Audit Ended</strong>
+                    <p>{{ audit.audit_ended_at|default:"N/A" }}</p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Created At</strong>
+                    <p>{{ audit.created_at|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Rule Evaluations</h5>
+        </div>
+        <div class="card-body">
+            {% if audit.rules %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rule Code</th>
+                                <th>Status</th>
+                                <th>Violations</th>
+                                <th>Warnings</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rule in audit.rules %}
+                            <tr>
+                                <td>{{ rule.rule_code }}</td>
+                                <td>{{ rule.status }}</td>
+                                <td>{{ rule.violations|length }}</td>
+                                <td>{{ rule.warnings|length }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No rule evaluations available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Violations</h5>
+        </div>
+        <div class="card-body">
+            {% if audit.violations %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rule</th>
+                                <th>Title</th>
+                                <th>Occurred At</th>
+                                <th>Observed Seconds</th>
+                                <th>Limit Seconds</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for violation in audit.violations %}
+                            <tr>
+                                <td>{{ violation.rule_code }}</td>
+                                <td>{{ violation.title }}</td>
+                                <td>{{ violation.occurred_at }}</td>
+                                <td>{{ violation.observed_seconds }}</td>
+                                <td>{{ violation.limit_seconds }}</td>
+                                <td>{{ violation.description }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No violations recorded.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Warnings</h5>
+        </div>
+        <div class="card-body">
+            {% if audit.warnings %}
+                <ul class="list-group">
+                    {% for warning in audit.warnings %}
+                        <li class="list-group-item">{{ warning }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">No warnings recorded.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% endif %}
+</div>
+{% endblock %}

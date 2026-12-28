@@ -1,0 +1,123 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>GPS Device Provisioning</h2>
+        <p class="text-muted">
+            The GPS tracker has been registered successfully.
+        </p>
+    </div>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-shield-lock"></i>
+        <strong>Important:</strong>
+        This authentication token is displayed only during registration.
+        Copy it and store it securely. Do not share it publicly.
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Registered Device Details</h5>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Device Name</strong>
+                    <p>{{ device.device_name }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Device Identifier</strong>
+                    <p>{{ device.device_identifier }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Vehicle Number</strong>
+                    <p>{{ device.vehicle_number }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Device Model</strong>
+                    <p>{{ device.model|default:"-" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3">GPS Device Authentication Token</h5>
+
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="deviceToken"
+                    class="form-control"
+                    value="{{ device_token }}"
+                    readonly
+                >
+
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="toggleToken()">
+                    <i class="bi bi-eye"></i> Show
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="copyToken()">
+                    <i class="bi bi-clipboard"></i> Copy Token
+                </button>
+            </div>
+
+            <small class="text-muted">
+                Configure this token in the GPS tracker's supported
+                integration software. The tracker must send it using
+                the X-Device-Token HTTP header when using the current
+                HTTP ingestion API.
+            </small>
+
+            <div id="copyMessage"
+                 class="text-success mt-2"
+                 style="display:none;">
+                Token copied successfully.
+            </div>
+
+        </div>
+    </div>
+
+    <a href="{% url 'gps_device_list' %}" class="btn btn-primary">
+        Go to GPS Device Management
+    </a>
+
+</div>
+
+<script>
+function toggleToken() {
+    const field = document.getElementById("deviceToken");
+
+    field.type = field.type === "password" ? "text" : "password";
+}
+
+async function copyToken() {
+    const field = document.getElementById("deviceToken");
+
+    try {
+        await navigator.clipboard.writeText(field.value);
+
+        const message = document.getElementById("copyMessage");
+        message.style.display = "block";
+
+        setTimeout(() => {
+            message.style.display = "none";
+        }, 3000);
+    } catch (error) {
+        field.type = "text";
+        field.select();
+        alert("Automatic copy failed. Please copy the selected token manually.");
+    }
+}
+</script>
+{% endblock %}

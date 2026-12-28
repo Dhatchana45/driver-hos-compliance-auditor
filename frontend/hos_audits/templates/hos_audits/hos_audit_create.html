@@ -1,0 +1,47 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>Create HOS Audit</h2>
+        <p class="text-muted">Run a compliance audit for a selected driver.</p>
+    </div>
+
+    <div class="card shadow-sm" style="max-width: 650px;">
+        <div class="card-body">
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="driver_id" class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="driver_id"
+                        name="driver_id"
+                        min="1"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                    <div class="form-text">
+                        Enter the numeric database ID of the driver.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Run HOS Audit
+                </button>
+
+                <a href="{% url 'hos_audit_list' %}" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

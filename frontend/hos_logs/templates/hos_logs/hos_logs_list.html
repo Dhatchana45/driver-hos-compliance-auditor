@@ -1,0 +1,108 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>{% if user_role == "DRIVER" %}My HOS Logs{% else %}HOS Logs{% endif %}</h2>
+            <p class="text-muted">
+                View Hours of Service duty-status event records.
+            </p>
+        </div>
+
+        {% if can_ingest %}
+        <a href="{% url 'hos_logs_ingest' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ingest HOS Events
+        </a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if user_role != "DRIVER" %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        name="driver_id"
+                        class="form-control"
+                        value="{{ driver_id }}"
+                        min="1"
+                        required
+                    >
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">
+                        Search Events
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if events != None %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <strong>HOS Event Records</strong>
+            <span class="badge bg-secondary">
+                {{ events|length }} Records
+            </span>
+        </div>
+
+        <div class="card-body">
+            {% if events %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Event ID</th>
+                            <th>Event Time</th>
+                            <th>Duty Status</th>
+                            <th>Source</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td>{{ event.id }}</td>
+                            <td>{{ event.event_id }}</td>
+                            <td>{{ event.event_time }}</td>
+                            <td>
+                                <span class="badge bg-info text-dark">
+                                    {{ event.status }}
+                                </span>
+                            </td>
+                            <td>{{ event.source }}</td>
+                            <td>{{ event.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">
+                No HOS events found for this driver.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

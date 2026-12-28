@@ -1,0 +1,147 @@
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>Ingest HOS Events</h2>
+        <p class="text-muted">Submit one or more duty-status events for a driver.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="driver_id" class="form-label">Driver ID</label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        id="driver_id"
+                        name="driver_id"
+                        min="1"
+                        placeholder="Enter driver ID"
+                        required
+                    >
+                </div>
+
+                <h5 class="mb-3">Event Details</h5>
+
+                <div id="event-container">
+
+                    <div class="event-row border rounded p-3 mb-3">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Event ID</label>
+                                <input
+                                    type="text"
+                                    name="event_id"
+                                    class="form-control"
+                                    maxlength="100"
+                                    placeholder="Example: EVT-001"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Event Time (with timezone)</label>
+                                <input
+                                    type="text"
+                                    name="event_time"
+                                    class="form-control"
+                                    placeholder="2026-12-22T09:00:00+05:30"
+                                    pattern=".+[+-][0-9]{2}:[0-9]{2}$|.+Z$"
+                                    title="Enter an ISO timestamp with timezone, e.g. 2026-12-22T09:00:00+05:30"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Duty Status</label>
+                                <select name="status" class="form-select" required>
+                                    <option value="OFF_DUTY">OFF DUTY</option>
+                                    <option value="SLEEPER_BERTH">SLEEPER BERTH</option>
+                                    <option value="DRIVING">DRIVING</option>
+                                    <option value="ON_DUTY_NOT_DRIVING">ON DUTY NOT DRIVING</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Source</label>
+                                <input
+                                    type="text"
+                                    name="source"
+                                    class="form-control"
+                                    maxlength="50"
+                                    value="API"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button type="button" id="add-event" class="btn btn-outline-primary">
+                        + Add Another Event
+                    </button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Submit Events
+                    </button>
+
+                    <a href="{% url 'hos_logs_list' %}" class="btn btn-outline-secondary">
+                        Back to HOS Logs
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("add-event").addEventListener("click", function () {
+    const container = document.getElementById("event-container");
+    const firstRow = container.querySelector(".event-row");
+    const newRow = firstRow.cloneNode(true);
+
+    newRow.querySelectorAll("input").forEach(function (input) {
+        if (input.name === "source") {
+            input.value = "API";
+        } else {
+            input.value = "";
+        }
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "btn btn-outline-danger btn-sm mt-3";
+    removeButton.textContent = "Remove Event";
+
+    removeButton.addEventListener("click", function () {
+        newRow.remove();
+    });
+
+    newRow.appendChild(removeButton);
+    container.appendChild(newRow);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+
+{% extends "accounts/dashboard.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Notification Details</h2>
+            <p class="text-muted">View complete notification information.</p>
+        </div>
+        <a href="{% url 'notification_list' %}" class="btn btn-outline-secondary">
+            Back to Notifications
+        </a>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if notification %}
+        <div class="card">
+            <div class="card-header">
+                <strong>{{ notification.title }}</strong>
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th style="width: 25%;">Notification ID</th>
+                        <td>{{ notification.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Title</th>
+                        <td>{{ notification.title }}</td>
+                    </tr>
+                    <tr>
+                        <th>Type</th>
+                        <td>{{ notification.notification_type }}</td>
+                    </tr>
+                    <tr>
+                        <th>Severity</th>
+                        <td>{{ notification.severity }}</td>
+                    </tr>
+                    <tr>
+                        <th>Message</th>
+                        <td>{{ notification.message }}</td>
+                    </tr>
+                    <tr>
+                        <th>Driver ID</th>
+                        <td>{{ notification.driver_id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Audit ID</th>
+                        <td>{{ notification.audit_id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Schedule ID</th>
+                        <td>{{ notification.schedule_id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Read Status</th>
+                        <td>
+                            {% if notification.is_read %}
+                                <span class="badge bg-success">Read</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Unread</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Read At</th>
+                        <td>{{ notification.read_at|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created At</th>
+                        <td>{{ notification.created_at }}</td>
+                    </tr>
+                </table>
+
+                {% if not notification.is_read %}
+                    <form method="POST"
+                          action="{% url 'notification_read' notification.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">
+                            Mark as Read
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

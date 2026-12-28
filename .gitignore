@@ -1,0 +1,51 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Django local database and generated static files
+frontend/db.sqlite3
+frontend/staticfiles/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Generated operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Build and distribution artifacts
+build/
+dist/
+*.egg-info/
+
+# Generated project exports
+hos_audit_comparison_35_68.csv
+hos_audit_comparison_35_68.pdf

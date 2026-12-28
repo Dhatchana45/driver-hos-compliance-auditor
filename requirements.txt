@@ -1,0 +1,34 @@
+﻿# API and application framework
+fastapi==0.166.0
+uvicorn==0.56.0
+Django==5.2.20
+
+# Database and migrations
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+
+# Configuration and validation
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+email-validator==2.4.0
+tzdata==2026.6
+
+# Authentication and password hashing
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+
+# Scheduling and HTTP
+APScheduler==3.11.3
+requests==2.34.2
+python-multipart==0.0.35
+
+# Reports and exports
+openpyxl==3.1.5
+pypdf==7.4.0
+reportlab==5.1.3
+
+# Testing
+pytest==9.2.0
+httpx==0.29.0
